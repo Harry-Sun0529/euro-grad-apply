@@ -30,13 +30,13 @@ description: >
 | Motivation Letter、SoP、推荐信、RP，以及 CV 写法/照片/导出咨询 | `/euro-docs` |
 | **帮我做/生成/定制 CV** 成品文件 | `/euro-cv` |
 | 读博、博士岗位、套磁、联系导师、funding | `/euro-phd` |
-| Uni-assist、Studielink、APS、申请 deadline、奖学金申请节奏 | `/euro-apply` |
+| Uni-assist、Studielink、APS、申请 deadline、奖学金申请节奏、多个项目的进度和截止日倒排 | `/euro-apply` |
 | 拿到 offer 后的签证、资金、行前、落地和安顿 | `/euro-visa` |
 
 高风险平局裁决：
 
 - “帮我做/生成/定制 CV” → `/euro-cv`；“CV 怎么写/改、要不要照片、怎么导出” → `/euro-docs`。
-- “德国还是荷兰” → `/euro-school`；“Uni-assist 怎么填” → `/euro-apply`。
+- “德国还是荷兰” → `/euro-school`；“Uni-assist 怎么填” → `/euro-apply`；“这周该做什么” → `/euro-apply`。
 - “读博/套磁” → `/euro-phd`；“拿到 offer 后怎么办” → `/euro-visa`。
 - “帮我做整体规划并比较 KAUST” → 本 skill。
 

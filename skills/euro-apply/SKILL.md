@@ -3,8 +3,9 @@ name: euro-apply
 description: >
   欧洲留学申请系统操作与流程执行。当用户输入 /euro-apply，或问"Uni-assist 怎么填"、
   "Studielink 怎么注册"、"UA.se 怎么传材料"、"Campus France 流程"、"Universitaly 预注册"、
-  "APS 怎么办"、"学信网认证"、"什么时候开始准备"、"deadline"、"奖学金怎么申"时触发。
-  how to apply、application portal、APS。
+  "APS 怎么办"、"学信网认证"、"什么时候开始准备"、"deadline"、"奖学金怎么申"、
+  "帮我排截止日"、"这周该做什么"、"更新申请进度"时触发。
+  how to apply、application portal、application tracker、APS。
 ---
 
 ## 这个命令做什么
@@ -18,7 +19,7 @@ description: >
 - **有** → 读取。档案里已有的信息视为用户已说过，不再问，必问清单只追问缺的（留空的项等于没说过）；开口先用一句话复述读到的关键信息，让用户纠正过时的内容
 - **没有** → 照常走必问清单。问完后——用户一次说全、无需追问时放在首次回答末尾——问一句"要不要存成档案，下次不用重答"，用户同意才按 `../euro-grad-apply/assets/profile-template.md` 的格式创建
 - 用户刚说的与档案不一致，或补上了原来留空的项 → 以用户刚说的为准，直接更新档案和"更新日期"（档案已存在即表示用户同意维护它，不必再问）
-- 只记用户亲口说的事实，不记推断；不写证件号、银行信息、联系方式
+- 只记用户亲口说的事实，不记推断（申请清单里的截止日可以来自官网，见下）；不写证件号、银行信息、联系方式、系统账号密码
 - 当前目录是 git 仓库 → 提醒把 `euro-profile.md` 加进 `.gitignore`；当前目录就是本插件仓库 → 不写入，改问用户放哪
 - 没有文件读写能力（网页版等）→ 跳过本节
 
@@ -40,8 +41,21 @@ description: >
    - 意大利 → Universitaly 预注册（签证前置）
    - 其他 → 各校自有 portal
 3. 中国学生特有流程单独确认：APS（德国）、CSSD 学信网认证（几乎所有国家）
-4. 给倒推时间表 + 材料清单
+4. 给倒推时间表 + 材料清单；要申 2 个以上项目时，按下一节建清单
 5. 奖学金按 deadline 并行推进（CSC 通常 3 月网申，需先有外方录取意向）
+
+## 申请清单与截止日倒排
+
+用户要申 2 个以上项目，或问"这周该做什么""帮我排截止日""更新申请进度"时走这一节。
+
+1. **建清单**：每个项目一行，格式照 `../euro-grad-apply/assets/profile-template.md` 的"申请清单"。旧档案没有这一段就补上；用户没有档案、也不想建，就只在对话里给表
+2. **查截止日**：逐个查项目官网，提交截止和材料截止分开记，并写上核对日期。官网查不到或没有联网能力就写"待核"，请用户自己去官网看，**不拿 reference 里的大致日期或往年日期填表**
+3. **倒排**：先确认今天的日期，再按 `../euro-grad-apply/references/timeline.md` 的"倒排提前量"往回算。共用材料只排一次，以最早用到它的项目为准；有先后的要串起来算，如德国是 APS → Uni-assist → 学校截止
+4. **先说这周做什么**：最多 5 件，每件写清为哪个项目、最晚哪天完成；之后再给按截止日排序的完整清单
+5. **分清“紧”和“来不及”**：晚于建议起点只算紧，压缩缓冲、先做卡脖子的那一步；按实际处理时间也赶不上，才算来不及。**来不及就直说**卡在哪一步，给出选择（换下一轮、换不需要这份材料的项目、放弃）
+6. **更新**：用户说交了、录了、拒了，就改那一行的状态。截止日在 14 天内，或上次核对超过 30 天的，先重查官网再给建议；录取后转 `/euro-visa`
+
+不会主动提醒用户：告诉用户隔一两周回来问一次"这周该做什么"，重要截止日自己另设日历。
 
 ## 高频踩坑（主动提醒）
 
@@ -59,7 +73,7 @@ description: >
 
 - `../euro-grad-apply/references/application-systems.md` — 五大系统的分步操作 + 每个系统的坑（主要依据）
 - `../euro-grad-apply/references/china-specific-procedures.md` — APS / CSSD 学信网 / 各国对中国学生的特殊要求
-- `../euro-grad-apply/references/timeline.md` — 倒推时间表
+- `../euro-grad-apply/references/timeline.md` — 倒推时间表、倒排提前量
 - `../euro-grad-apply/references/scholarships.md` — CSC / DAAD / SI / Eiffel 等的申请节奏
 - `../euro-grad-apply/references/gap-and-work-experience.md` — GAP / 工作后申请者的材料处理
 - `../euro-grad-apply/references/materials-guide.md` — 各类材料的具体要求

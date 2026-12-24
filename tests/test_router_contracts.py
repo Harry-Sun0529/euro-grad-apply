@@ -53,6 +53,7 @@ class RouterContractTests(unittest.TestCase):
             "帮我做/生成/定制 CV": "/euro-cv",
             "德国还是荷兰": "/euro-school",
             "Uni-assist 怎么填": "/euro-apply",
+            "这周该做什么": "/euro-apply",
             "读博/套磁": "/euro-phd",
             "拿到 offer 后怎么办": "/euro-visa",
         }
@@ -78,6 +79,17 @@ class RouterContractTests(unittest.TestCase):
             for phrase in ("euro-profile.md", "profile-template.md", "用户同意才", ".gitignore"):
                 self.assertIn(phrase, text, name)
             self.assertRegex(text, r"没有文件读写能力.*跳过本节", name)
+
+    def test_tracker_keeps_deadlines_honest(self):
+        template = (SKILLS / MAIN / "assets/profile-template.md").read_text(encoding="utf-8")
+        for column in ("提交截止", "材料截止", "还缺什么", "状态", "官网核对日期"):
+            self.assertIn(f"| {column} |", template)
+        apply = read_skill("euro-apply")
+        self.assertIn("这周该做什么", description("euro-apply"))
+        for phrase in ("待核", "不拿 reference 里的大致日期", "来不及就直说", "不会主动提醒"):
+            self.assertIn(phrase, apply)
+        timeline = (SKILLS / MAIN / "references/timeline.md").read_text(encoding="utf-8")
+        self.assertIn("### 倒排提前量", timeline)
 
     def test_scene_skills_read_references_on_demand(self):
         for name in SCENES:
