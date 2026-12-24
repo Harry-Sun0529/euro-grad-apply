@@ -1,11 +1,10 @@
 name: Semi-Annual Content Review Reminder
 
-# 每年 1 月 1 号 + 7 月 1 号 UTC 02:00 自动跑
-# 创建一个 issue 提醒复审最易过时的文件
+# 每半年开一个 issue，提醒复审最易过时的文件
 on:
   schedule:
-    - cron: '0 2 1 1 *'   # 1月1日
-    - cron: '0 2 1 7 *'   # 7月1日
+    - cron: '0 2 1 1 *'
+    - cron: '0 2 1 7 *'
   workflow_dispatch:
 
 jobs:

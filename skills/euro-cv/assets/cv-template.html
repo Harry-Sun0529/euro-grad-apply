@@ -7,9 +7,7 @@
   欧洲学术 CV 模板 · euro-grad-apply
   https://github.com/Harry-Sun0529/euro-grad-apply
 
-  这个文件是自包含的：没有外链、没有 CDN、没有依赖。
-  数据在下面的 <script type="application/json" id="cv-data"> 里。
-  AI 生成时只替换那一个占位符，其余字节不动。
+  单文件自包含，断网可用。数据在 id="cv-data" 的脚本块里，由 cv_inject.py 填入。
 -->
 <style>
   :root{
@@ -21,7 +19,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#e9e9ec;font-family:var(--font);color:var(--text)}
 
-  /* ---------- 工具栏（打印时隐藏） ---------- */
+  /* 工具栏 */
   #bar{position:sticky;top:0;z-index:99;background:#fff;border-bottom:1px solid #d0d0d5;
     padding:9px 14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;
     box-shadow:0 1px 6px rgba(0,0,0,.09);font-size:13px}
@@ -32,7 +30,7 @@
   #bar .sep{width:1px;height:20px;background:#ddd;margin:0 3px}
   #msg{margin-left:auto;color:var(--muted);font-size:12px;max-width:40%;text-align:right}
 
-  /* ---------- 提示条 ---------- */
+  /* 提示条 */
   .notice{max-width:210mm;margin:12px auto 0;padding:11px 15px;border-radius:6px;
     font-size:13px;line-height:1.6;display:none}
   .notice.show{display:block}
@@ -43,7 +41,7 @@
   #err-bar{background:#fdecea;border:1px solid #f0a9a3;color:#8c1d13}
   #print-tip{background:#e8f2fc;border:1px solid #a8cbef;color:#154a80}
 
-  /* ---------- 纸张 ---------- */
+  /* 纸张 */
   .page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;
     padding:15mm 17mm;box-shadow:0 2px 14px rgba(0,0,0,.14);
     font-size:var(--size-body);line-height:var(--lh)}
@@ -54,7 +52,7 @@
   .contact{font-size:9pt;color:var(--muted);margin-top:5px;line-height:1.6}
   .contact span:not(:last-child)::after{content:" · "}
 
-  /* 照片：body[data-photo] 控制显隐 */
+  /* 照片，由 body[data-photo] 控制显隐 */
   #photo-box{width:30mm;flex-shrink:0;display:none}
   body[data-photo="on"] #photo-box{display:block}
   #photo-box img{width:100%;border-radius:3px;display:none}
@@ -78,17 +76,15 @@
   [contenteditable="true"]:hover{background:#fffdf0;outline:1px dashed #d9b64e}
   [contenteditable="true"]:focus{background:#fff;outline:2px solid var(--accent)}
 
-  /* ---------- 打印 ----------
-     边距交给 @page 而不是 .page 的 padding：
-     padding 只在元素首尾生效，内容溢出到第 2 页时顶部会没有边距、文字贴纸边。 */
+  /* 打印。边距由 @page 提供：.page 的 padding 只作用于首尾，第 2 页起会贴边 */
   @page{size:A4;margin:14mm 16mm}
   @media print{
     body{background:#fff}
     #bar,.notice{display:none !important}
     .page{margin:0;padding:0;width:auto;min-height:auto;box-shadow:none}
     [contenteditable="true"]:hover{background:none;outline:none}
-    h2{break-after:avoid;page-break-after:avoid}
-    .entry{break-inside:avoid;page-break-inside:avoid}
+    h2{break-after:avoid}
+    .entry{break-inside:avoid}
     #photo-ph{display:none !important}
   }
 </style>
@@ -129,312 +125,267 @@
 <script>
 "use strict";
 
-/* ============ 存储：全部包 try/catch ============
-   Safari 在 file:// 下访问 localStorage 会抛异常。
-   原型里是顶层裸调用，一 throw 后面脚本全部中止 → 白屏。
-   这里降级为「自动保存不可用」，编辑功能照常可用。 */
-var storeOK = true;
-function sGet(k){ try{ return localStorage.getItem(k); }catch(e){ storeOK=false; return null; } }
-function sSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ storeOK=false; return false; } }
-function sDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+const CV = document.getElementById('cv');
+let DATA = null, KEY = null, ORIGINAL_HTML = '';
 
-var DATA=null, CV=document.getElementById('cv'), KEY=null, ORIGINAL_HTML='';
-
-function msg(t,isErr){
-  var m=document.getElementById('msg');
-  m.textContent=t; m.style.color=isErr?'#c0392b':'#666';
+function msg(text, isErr) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.style.color = isErr ? '#c0392b' : '#666';
 }
-function showNotice(id,html){
-  var n=document.getElementById(id); n.innerHTML=html; n.classList.add('show');
+function showNotice(id, html) {
+  const el = document.getElementById(id);
+  el.innerHTML = html;
+  el.classList.add('show');
 }
-
-/* 转义：& < > " ' 全转。
-   原型只转了前三个——一旦有值进入 HTML 属性位就会被击穿。 */
-function esc(s){
-  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-  });
+function hideRestoreBar() {
+  document.getElementById('restore-bar').classList.remove('show');
+}
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
 
-/* ============ 渲染 ============ */
-function paint(d){
-  var h='<div class="hd"><div class="hd-main">'
-      + '<div class="name" contenteditable="true">'+esc(d.name)+'</div>'
-      + '<div class="contact" contenteditable="true">'
-      + (d.contact||[]).map(function(c){return '<span>'+esc(c)+'</span>';}).join('')
-      + '</div></div>'
-      + '<div id="photo-box"><img id="photo-img" alt="">'
-      + '<div id="photo-ph" onclick="pickPhoto()">点击<br>上传照片</div></div></div>';
+/* ---------- 渲染与导出 ---------- */
 
-  (d.sections||[]).forEach(function(s){
-    h+='<h2 contenteditable="true">'+esc(s.title)+'</h2>';
-    (s.entries||[]).forEach(function(e){
-      h+='<div class="entry">';
-      if(e.title||e.meta){
-        h+='<div class="entry-head"><span class="entry-title" contenteditable="true">'
-          +esc(e.title||'')+'</span><span class="entry-meta" contenteditable="true">'
-          +esc(e.meta||'')+'</span></div>';
-      }
-      if(e.sub) h+='<div class="entry-sub" contenteditable="true">'+esc(e.sub)+'</div>';
-      if(e.bullets&&e.bullets.length){
-        h+='<ul contenteditable="true">'
-          +e.bullets.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul>';
-      }
-      h+='</div>';
-    });
-  });
-  CV.innerHTML=h;
+function editable(tag, html, cls) {
+  return `<${tag}${cls ? ` class="${cls}"` : ''} contenteditable="true">${html}</${tag}>`;
+}
+function entryHTML(e) {
+  let h = '';
+  if (e.title || e.meta) {
+    h += '<div class="entry-head">' + editable('span', esc(e.title), 'entry-title')
+       + editable('span', esc(e.meta), 'entry-meta') + '</div>';
+  }
+  if (e.sub) h += editable('div', esc(e.sub), 'entry-sub');
+  if (e.bullets?.length) h += editable('ul', e.bullets.map(b => `<li>${esc(b)}</li>`).join(''));
+  return `<div class="entry">${h}</div>`;
+}
+function paint(d) {
+  const contact = (d.contact || []).map(c => `<span>${esc(c)}</span>`).join('');
+  CV.innerHTML = '<div class="hd"><div class="hd-main">'
+    + editable('div', esc(d.name), 'name') + editable('div', contact, 'contact')
+    + '</div><div id="photo-box"><img id="photo-img" alt="">'
+    + '<div id="photo-ph" onclick="pickPhoto()">点击<br>上传照片</div></div></div>'
+    + d.sections.map(s => editable('h2', esc(s.title)) + s.entries.map(entryHTML).join('')).join('');
 }
 
-/* ============ DOM → JSON（决策 10 的闭环） ============
-   没有这个，用户在浏览器里的修改就死在 HTML 里，
-   AI 下次拿到的还是旧数据，多版本复用第二次就失真。 */
-function domToData(){
-  var out={
-    meta: (DATA&&DATA.meta)||{},
-    name: (CV.querySelector('.name')||{}).textContent||'',
-    contact: [].map.call(CV.querySelectorAll('.contact span'),function(s){return s.textContent.trim();})
-             .filter(Boolean),
-    sections: []
-  };
-  var cur=null;
-  [].forEach.call(CV.children, function(node){
-    if(node.tagName==='H2'){
-      cur={title:node.textContent.trim(), entries:[]};
-      out.sections.push(cur);
-    } else if(node.classList&&node.classList.contains('entry')&&cur){
-      var t=node.querySelector('.entry-title'), m=node.querySelector('.entry-meta'),
-          sb=node.querySelector('.entry-sub'), lis=node.querySelectorAll('li');
-      cur.entries.push({
-        title: t?t.textContent.trim():'',
-        meta:  m?m.textContent.trim():'',
-        sub:   sb?sb.textContent.trim():'',
-        bullets: [].map.call(lis,function(li){return li.textContent.trim();}).filter(Boolean)
+// paint 的逆操作：把用户在页面上的修改读回 JSON
+function domToData() {
+  const text = el => el ? el.textContent.trim() : '';
+  const texts = els => [...els].map(text).filter(Boolean);
+  const sections = [];
+  for (const node of CV.children) {
+    if (node.tagName === 'H2') {
+      sections.push({title: text(node), entries: []});
+    } else if (node.classList.contains('entry')) {
+      sections.at(-1).entries.push({
+        title: text(node.querySelector('.entry-title')),
+        meta: text(node.querySelector('.entry-meta')),
+        sub: text(node.querySelector('.entry-sub')),
+        bullets: texts(node.querySelectorAll('li'))
       });
     }
-  });
-  var img=document.getElementById('photo-img');
-  out.meta.photo = document.body.getAttribute('data-photo');
-  if(img&&img.classList.contains('has')) out.meta._has_photo=true;
-  return out;
+  }
+  return {
+    meta: {...DATA.meta, photo: document.body.dataset.photo},
+    name: text(CV.querySelector('.name')),
+    contact: texts(CV.querySelectorAll('.contact span')),
+    sections
+  };
 }
-
-function exportJSON(){
-  var txt=JSON.stringify(domToData(),null,2);
-  var w=window.open('','_blank','width=680,height=560');
-  if(!w){ msg('浏览器拦截了弹窗，请允许后重试',true); return; }
+function exportJSON() {
+  const w = window.open('', '_blank', 'width=680,height=560');
+  if (!w) { msg('浏览器拦截了弹窗，请允许后重试', true); return; }
   w.document.write('<meta charset="utf-8"><title>导出的 JSON</title>'
-    +'<p style="font:13px/1.6 sans-serif;color:#444;margin:12px">'
-    +'全选复制，贴给 AI 即可同步你的经历库。</p>'
-    +'<textarea style="width:96%;height:80%;margin:0 12px;font:12px monospace">'
-    +txt.replace(/</g,'&lt;')+'</textarea>');
+    + '<p style="font:13px/1.6 sans-serif;color:#444;margin:12px">'
+    + '全选复制，贴给 AI 即可同步你的经历库。</p>'
+    + '<textarea style="width:96%;height:80%;margin:0 12px;font:12px monospace">'
+    + esc(JSON.stringify(domToData(), null, 2)) + '</textarea>');
   w.document.close();
   msg('已导出，复制后贴给 AI');
 }
 
-/* ============ 草稿：key 带命名空间 ============
-   file:// 下所有 HTML 共享同一个 localStorage 域。
-   原型用固定 key 'cv-draft'，会导致打开 ETH 版时
-   被灌进 TUM 版的内容，用户毫不知情。 */
-function saveDraft(){
-  if(!KEY) return;
-  if(sSet(KEY, JSON.stringify({html:CV.innerHTML, at:Date.now(),
-      photo:document.body.getAttribute('data-photo')}))){
+/* ---------- 编辑状态与草稿 ---------- */
+
+function editState() {
+  return {html: CV.innerHTML, at: Date.now(), photo: document.body.dataset.photo};
+}
+function applyState(state) {
+  CV.innerHTML = state.html;
+  document.body.dataset.photo = state.photo;
+}
+
+// localStorage 在部分浏览器的 file:// 或隐私模式下会抛异常，照片过大会超配额；
+// 这时只是不能自动保存，编辑照常可用。
+function saveDraft() {
+  if (!KEY) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(editState()));
     msg('✓ 已自动保存');
-  } else {
+  } catch {
     msg('自动保存不可用，改完请点 💾 保存', true);
   }
 }
-
-function resetOriginal(){
-  if(!confirm('丢弃所有修改，回到 AI 生成时的版本？')) return;
-  CV.innerHTML=ORIGINAL_HTML;
-  sDel(KEY);
-  document.getElementById('restore-bar').classList.remove('show');
+function dropDraft() {
+  try { localStorage.removeItem(KEY); } catch {}
+  hideRestoreBar();
+  msg('已使用原始版本');
+}
+function applyDraft() {
+  applyState(JSON.parse(localStorage.getItem(KEY)));
+  hideRestoreBar();
+  msg('已恢复上次编辑');
+}
+function resetOriginal() {
+  if (!confirm('丢弃所有修改，回到 AI 生成时的版本？')) return;
+  CV.innerHTML = ORIGINAL_HTML;
+  dropDraft();
   msg('已还原');
 }
 
-/* ============ 编辑 ============ */
-function cmd(c){ document.execCommand(c,false,null); saveDraft(); }
-function fontStep(d){
-  var r=document.documentElement;
-  var cur=parseFloat(getComputedStyle(r).getPropertyValue('--size-body'))||10;
-  var v=Math.min(13,Math.max(8,cur+d));
-  r.style.setProperty('--size-body',v+'pt');
-  msg('正文字号 '+v.toFixed(1)+'pt');
-}
+/* ---------- 编辑 ---------- */
 
-/* 粘贴强制转纯文本：
-   从 Word/网页粘贴会带 <span style="font-family:宋体;color:red">，
-   污染排版且用户无法自己清理，也会让 DOM→JSON 导出产出垃圾。
-   监听挂在 #cv 容器上，容器本身从不被替换——只在启动时绑定一次。
-   重复绑定会让一次粘贴插入多遍。 */
-function bindEditing(){
-  CV.addEventListener('paste', function(e){
-    e.preventDefault();
-    var t=(e.clipboardData||window.clipboardData).getData('text/plain');
-    document.execCommand('insertText', false, t);
-  });
-  CV.addEventListener('input', saveDraft);
-}
-
-/* ============ 照片：用户上传，绝不经过 AI ============
-   一张 200KB 证件照转 base64 约 27 万字符，
-   经过模型必然转录出错，且白烧 token。 */
-function togglePhoto(){
-  var on=document.body.getAttribute('data-photo')==='on';
-  document.body.setAttribute('data-photo', on?'off':'on');
-  msg(on?'已隐藏照片':'已显示照片位，点虚线框上传');
+function cmd(name) {
+  document.execCommand(name);
   saveDraft();
 }
-function pickPhoto(){ document.getElementById('photo-input').click(); }
+function fontStep(delta) {
+  const root = document.documentElement;
+  const size = parseFloat(getComputedStyle(root).getPropertyValue('--size-body'));
+  const next = Math.min(13, Math.max(8, size + delta));
+  root.style.setProperty('--size-body', next + 'pt');
+  msg('正文字号 ' + next.toFixed(1) + 'pt');
+}
 
-document.getElementById('photo-input').addEventListener('change', function(ev){
-  var f=ev.target.files[0]; if(!f) return;
-  var rd=new FileReader();
-  rd.onload=function(){
-    var im=new Image();
-    im.onload=function(){
-      // 压到宽 ≤400px 再存，否则 localStorage 5MB 配额很容易撑爆
-      var W=Math.min(400,im.width), H=Math.round(im.height*W/im.width);
-      var cvs=document.createElement('canvas'); cvs.width=W; cvs.height=H;
-      cvs.getContext('2d').drawImage(im,0,0,W,H);
-      var el=document.getElementById('photo-img');
-      el.src=cvs.toDataURL('image/jpeg',0.85);
-      el.classList.add('has');
-      document.body.setAttribute('data-photo','on');
-      saveDraft();
-      msg('照片已插入');
-    };
-    im.onerror=function(){ msg('这个图片文件读不了，换一张试试',true); };
-    im.src=rd.result;
+// 只粘贴纯文本，避免带入 Word / 网页的字体和颜色
+CV.addEventListener('paste', e => {
+  e.preventDefault();
+  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+CV.addEventListener('input', saveDraft);
+
+/* ---------- 照片 ---------- */
+
+function togglePhoto() {
+  const on = document.body.dataset.photo === 'on';
+  document.body.dataset.photo = on ? 'off' : 'on';
+  msg(on ? '已隐藏照片' : '已显示照片位，点虚线框上传');
+  saveDraft();
+}
+function pickPhoto() { document.getElementById('photo-input').click(); }
+
+document.getElementById('photo-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const src = new Image();
+  src.onload = () => {
+    // 缩到宽 400px 以内，免得草稿超出 localStorage 配额
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(400, src.width);
+    canvas.height = Math.round(src.height * canvas.width / src.width);
+    canvas.getContext('2d').drawImage(src, 0, 0, canvas.width, canvas.height);
+    const img = document.getElementById('photo-img');
+    img.src = canvas.toDataURL('image/jpeg', 0.85);
+    img.classList.add('has');
+    document.body.dataset.photo = 'on';
+    saveDraft();
+    msg('照片已插入');
   };
-  rd.readAsDataURL(f);
+  src.onerror = () => msg('这个图片文件读不了，换一张试试', true);
+  const reader = new FileReader();
+  reader.onload = () => { src.src = reader.result; };
+  reader.readAsDataURL(file);
 });
 
-/* ============ 保存 / 打印 ============ */
-/* 存出的文件必须自带「当前编辑状态」：
-   重新打开时启动流程会用 cv-data 里的原始数据重画页面，
-   不带上这份状态，用户的修改和照片在换浏览器 / 换电脑后就没了。
-   状态放在独立的 cv-saved 数据块里，cv-data 保持原样，「还原」仍能回到 AI 生成的版本。 */
-function safeJSON(o){
-  var bs=String.fromCharCode(92);
-  return JSON.stringify(o).replace(/[<>&\u2028\u2029]/g,function(c){
-    return bs+'u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4);
-  });
+/* ---------- 保存与打印 ---------- */
+
+// 编辑状态另存为 cv-saved，cv-data 保持不变，这样存出的文件仍能「还原」
+function buildSavedHTML() {
+  const root = document.documentElement.cloneNode(true);
+  root.querySelector('#cv-saved')?.remove();
+  root.querySelector('#cv').innerHTML = '';
+  root.querySelectorAll('.notice').forEach(n => n.classList.remove('show'));
+  const saved = document.createElement('script');
+  saved.type = 'application/json';
+  saved.id = 'cv-saved';
+  // 转义 <，避免正文里的 script 结束标签截断数据块
+  saved.textContent = JSON.stringify(editState()).replace(/</g, '\\u003c');
+  root.querySelector('#cv-data').after(saved);
+  return '<!DOCTYPE html>\n' + root.outerHTML;
 }
-function buildSavedHTML(){
-  var root=document.documentElement.cloneNode(true);
-  var old=root.querySelector('#cv-saved'); if(old) old.parentNode.removeChild(old);
-  var cv=root.querySelector('#cv'); if(cv) cv.innerHTML='';
-  [].forEach.call(root.querySelectorAll('.notice'),function(n){ n.classList.remove('show'); });
-  var st=document.createElement('script');
-  st.type='application/json'; st.id='cv-saved';
-  st.textContent=safeJSON({html:CV.innerHTML, at:Date.now(),
-    photo:document.body.getAttribute('data-photo')});
-  var data=root.querySelector('#cv-data');
-  data.parentNode.insertBefore(st, data.nextSibling);
-  return '<!DOCTYPE html>\n'+root.outerHTML;
+async function saveHTML() {
+  const name = (document.title || 'CV') + '.html';
+  const blob = new Blob([buildSavedHTML()], {type: 'text/html;charset=utf-8'});
+  if (!window.showSaveFilePicker) { downloadHTML(blob, name); return; }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: name,
+      types: [{description: 'HTML', accept: {'text/html': ['.html']}}]
+    });
+    const out = await handle.createWritable();
+    await out.write(blob);
+    await out.close();
+    msg('✅ 已保存');
+  } catch (e) {
+    if (e.name !== 'AbortError') downloadHTML(blob, name);  // AbortError = 用户取消
+  }
 }
-function saveHTML(){
-  var name=(document.title||'CV')+'.html';
-  var blob=new Blob([buildSavedHTML()],{type:'text/html;charset=utf-8'});
-  if(window.showSaveFilePicker){
-    window.showSaveFilePicker({suggestedName:name,
-      types:[{description:'HTML',accept:{'text/html':['.html']}}]})
-    .then(function(h){ return h.createWritable(); })
-    .then(function(w){ return w.write(blob).then(function(){return w.close();}); })
-    .then(function(){ msg('✅ 已保存'); })
-    .catch(function(e){ if(e.name!=='AbortError') fallbackSave(blob,name); });
-  } else fallbackSave(blob,name);
+function downloadHTML(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  msg('✅ 已下载 ' + name);
 }
-function fallbackSave(blob,name){
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download=name; a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-  msg('✅ 已下载 '+name);
-}
-function doPrint(){
+function doPrint() {
   document.getElementById('print-tip').classList.add('show');
-  setTimeout(function(){ window.print(); }, 400);
+  setTimeout(() => window.print(), 400);
 }
 
-/* ============ 启动 ============ */
-(function init(){
-  var raw=document.getElementById('cv-data').textContent;
-  try{
-    DATA=JSON.parse(raw);
-  }catch(e){
-    showNotice('err-bar','<b>数据块解析失败</b>：'+esc(e.message)
-      +'<br>请把这条错误信息发回给 AI，让它重新生成一次。');
-    msg('数据有误',true); return;
-  }
-  if(DATA.__placeholder__){
-    showNotice('err-bar','<b>这是空白模板</b>，还没有填入内容。'
-      +'<br>请让 AI 用 <code>/euro-cv</code> 生成你的 CV，不要直接打开模板文件。');
-    msg('未填充',true); return;
-  }
+/* ---------- 启动 ---------- */
 
-  var meta=DATA.meta||{};
-  if(meta.doc_title) document.title=meta.doc_title;
-  if(meta.photo==='on') document.body.setAttribute('data-photo','on');
-  KEY='cv-draft:'+(meta.cv_id||meta.doc_title||'default');
-
-  try{
+(function init() {
+  try {
+    DATA = JSON.parse(document.getElementById('cv-data').textContent);
+    if (DATA.__placeholder__) {
+      showNotice('err-bar', '<b>这是空白模板</b>，还没有填入内容。'
+        + '<br>请让 AI 用 <code>/euro-cv</code> 生成你的 CV，不要直接打开模板文件。');
+      msg('未填充', true);
+      return;
+    }
     paint(DATA);
-  }catch(e){
-    CV.innerHTML='';
-    showNotice('err-bar','<b>数据结构有误，无法渲染</b>：'+esc(e.message)
-      +'<br>请把这条错误信息发回给 AI，让它重新生成一次。');
-    msg('数据有误',true); return;
-  }
-  ORIGINAL_HTML=CV.innerHTML;
-  bindEditing();
-
-  // 这是用「💾 保存」存出来的文件：恢复保存时的内容和照片
-  var savedEl=document.getElementById('cv-saved');
-  if(savedEl){
-    try{
-      var sv=JSON.parse(savedEl.textContent);
-      if(sv&&typeof sv.html==='string'){
-        CV.innerHTML=sv.html;
-        if(sv.photo) document.body.setAttribute('data-photo',sv.photo);
-      }
-    }catch(e){ /* 保存状态损坏时退回原始版本 */ }
+  } catch (e) {
+    showNotice('err-bar', '<b>数据有误，无法渲染</b>：' + esc(e.message)
+      + '<br>请把这条错误信息发回给 AI，让它重新生成一次。');
+    msg('数据有误', true);
+    return;
   }
 
-  // 不静默恢复草稿——让用户自己选，否则改坏了无从察觉
-  var saved=sGet(KEY);
-  if(saved){
-    try{
-      var d=JSON.parse(saved);
-      var t=new Date(d.at);
-      var when=(t.getMonth()+1)+'月'+t.getDate()+'日 '
-               +String(t.getHours()).padStart(2,'0')+':'
-               +String(t.getMinutes()).padStart(2,'0');
-      showNotice('restore-bar','检测到这份 CV 上次的编辑（'+when+'）。'
-        +'<button onclick="applyDraft()">恢复</button>'
-        +'<button onclick="dropDraft()">用 AI 生成的原始版本</button>');
-    }catch(e){ sDel(KEY); }
+  const meta = DATA.meta;
+  if (meta.doc_title) document.title = meta.doc_title;
+  if (meta.photo) document.body.dataset.photo = meta.photo;
+  KEY = 'cv-draft:' + meta.cv_id;  // file:// 下所有页面共用 localStorage，靠 cv_id 区分
+  ORIGINAL_HTML = CV.innerHTML;
+  msg(meta.target ? '已就绪 · ' + meta.target : '已就绪，点任意文字即可修改');
+
+  const saved = document.getElementById('cv-saved');
+  if (saved) applyState(JSON.parse(saved.textContent));
+
+  // 有草稿时让用户自己选，不静默恢复
+  try {
+    const draft = JSON.parse(localStorage.getItem(KEY));
+    if (draft) {
+      const when = new Date(draft.at).toLocaleString('zh-CN',
+        {month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
+      showNotice('restore-bar', '检测到这份 CV 上次的编辑（' + when + '）。'
+        + '<button onclick="applyDraft()">恢复</button>'
+        + '<button onclick="dropDraft()">用 AI 生成的原始版本</button>');
+    }
+  } catch {
+    msg('当前浏览器不支持自动保存，改完请点 💾 保存');
   }
-  if(!storeOK) msg('当前浏览器不支持自动保存，改完请点 💾 保存');
-  else msg(meta.target?('已就绪 · '+meta.target):'已就绪，点任意文字即可修改');
 })();
-
-function applyDraft(){
-  try{
-    var d=JSON.parse(sGet(KEY));
-    CV.innerHTML=d.html;
-    if(d.photo) document.body.setAttribute('data-photo',d.photo);
-    msg('已恢复上次编辑');
-  }catch(e){ msg('恢复失败',true); }
-  document.getElementById('restore-bar').classList.remove('show');
-}
-function dropDraft(){
-  sDel(KEY);
-  document.getElementById('restore-bar').classList.remove('show');
-  msg('已使用原始版本');
-}
 </script>
 </body>
 </html>

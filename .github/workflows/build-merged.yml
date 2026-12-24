@@ -1,8 +1,6 @@
 name: Build Merged Single File
 
-# 当 SKILL.md 或 references/ 下任何文件变化时，自动重新生成合并单文件
-# 供有"知识库文件数上限"或不想逐个上传多文件的 AI 平台使用
-# 合并逻辑在 scripts/build-merged.sh，validate 会复用同一脚本做新鲜度检查
+# 源文件变化时重新生成合并单文件
 on:
   push:
     branches: [main]
