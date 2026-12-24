@@ -56,10 +56,11 @@ def check_references():
     for name, text in SKILLS.items():
         for ref in sorted(set(re.findall(r"references/([\w.-]+\.md)", text, re.A)) - on_disk.keys()):
             yield f"{name} 引用了不存在的 {ref}"
-        for ref, section in re.findall(r"references/([\w.-]+\.md)[^\n]*?§(\d+(?:\.\d+)?)", text, re.A):
-            heading = rf"^{'#' * (section.count('.') + 2)} {re.escape(section)}(?!\d)"
+    for source, text in {**SKILLS, **on_disk}.items():
+        for ref, section in re.findall(r"([\w-]+\.md)[^\n§]*?§(\d+(?:\.\d+)?)", text, re.A):
+            heading = rf"^#{{2,3}} {re.escape(section)}(?!\d)"
             if ref in on_disk and not re.search(heading, on_disk[ref], re.M):
-                yield f"{name} 引用的 {ref} §{section} 不存在"
+                yield f"{source} 引用的 {ref} §{section} 不存在"
     for ref in sorted(on_disk):
         if ref not in SKILLS[MAIN_SKILL.name]:
             yield f"主 skill 没有提到 {ref}，网页版用户读不到它"

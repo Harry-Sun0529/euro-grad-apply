@@ -36,7 +36,7 @@
 | 国家 | 优势 | 集群 / 雇主 |
 |---|---|---|
 | 德国 | 全欧车企核心 | 慕尼黑（BMW）、斯图加特（Porsche/Bosch/Mercedes）、Ingolstadt（Audi）、Wolfsburg（VW） |
-| 瑞典 | 新能源 + 重卡 | 哥德堡：Volvo、Polestar、Northvolt |
+| 瑞典 | 新能源 + 重卡 | 哥德堡：Volvo、Polestar |
 | 法国 | 整车 + 航空 | 巴黎大区（Renault/Stellantis）；图卢兹（空客） |
 | 意大利 | 高端车 + 工业 | 米兰 / 都灵：Ferrari、Stellantis、Pirelli |
 
@@ -84,7 +84,7 @@
 | 丹麦 | 风电全球中心 | 奥胡斯/哥本哈根：Vestas、Ørsted |
 | 德国 | 综合能源转型 | 柏林/慕尼黑：Siemens Energy、E.ON、各 climate tech |
 | 荷兰 | 海上风电 + 氢能 | 鹿特丹/格罗宁根 |
-| 瑞典 | 氢能 / 电池 | 北部 Northvolt 系 + LKAB |
+| 瑞典 | 氢能 / 电池 | 北部 LKAB；Northvolt 已破产，瑞典资产 2026-02 由 Lyten 接手，投递前查复产进度 |
 | 法国 | 核能 + 综合 | EDF、TotalEnergies、Schneider Electric |
 
 **建议**：风电 → 丹麦/荷兰；电池 → 瑞典/德国；核能 → 法国。EIT InnoEnergy 是这方向最对口的硕士项目。

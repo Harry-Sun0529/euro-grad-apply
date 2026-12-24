@@ -7,7 +7,7 @@
 - **H 类大学（Hogeschool，应用型）**：侧重实践和职业技能
 
 ### 知名院校
-- **3TU 联盟**：TU Delft、TU Eindhoven（TU/e）、University of Twente — 三所理工强校
+- **4TU 联盟**：TU Delft、TU Eindhoven（TU/e）、University of Twente、Wageningen University
 - **综合型**：University of Amsterdam（UvA）、Leiden University、Utrecht University、University of Groningen、VU Amsterdam、Radboud University（Nijmegen）、Maastricht University
 - **特色强校**：Wageningen University（农业/食品，全球顶尖）、Erasmus University Rotterdam（RSM 商学院）、Tilburg University（经济/社科）
 
@@ -146,7 +146,7 @@
 
 ## 6. 学科特色
 
-- **理工**：3TU 联盟的工程类全球领先，TU Delft 航空航天/水利/建筑、TU/e 电气/光学、Twente 纳米技术
+- **理工**：4TU 联盟的工程类全球领先，TU Delft 航空航天/水利/建筑、TU/e 电气/光学、Twente 纳米技术
 - **商科**：RSM（Erasmus）、Amsterdam Business School 有 AACSB/EQUIS/AMBA 三重认证
 - **社科/人文**：Leiden（政治学/国际法/区域研究）、UvA（传播学/社会学）、Utrecht（人文/语言学）
 - **农业/食品**：Wageningen 连续多年 QS 农业学科排名全球第一

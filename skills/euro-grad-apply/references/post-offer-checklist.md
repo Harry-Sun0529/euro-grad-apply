@@ -77,13 +77,13 @@
 - 处理周期：使馆公示正常处理约 **5 周**（最早可提前 6 个月递交），个案可能更长
 
 ### 法国 学生签证（VLS-TS 长居签）
-- **资金证明**：每月最低 €615 × 留学月数；或担保人证明
+- **资金证明**：每月最低 **€891.80** × 留学月数（service-public，2026-12 官方核验；旧攻略的 €615 已失效）；或担保人证明
 - **住房证明**：前 3 个月住房（学校宿舍 / hôte attestation）
 - 处理通道：TLS Contact / VFS Global（外包）
 - **OFII / VLS-TS 在线验证（落地后核心）**：
   - 入境后 **3 个月内** 必须在 [ANEF 平台](https://administration-etrangers-en-france.interieur.gouv.fr/) 在线验证 VLS-TS
   - 不验证 = 签证作废
-- 验证后可申请 **CAF 房补（APL/ALS）**——可覆盖租金 30-50%
+- **CAF 房补（APL/ALS）**：2026-07 起非欧盟学生默认领不到，例外见 france.md §7
 
 ### 荷兰 MVV + VVR（学校代办）
 - **关键：学生本人不直接联系 IND**——学校作为 recognized sponsor 代办
