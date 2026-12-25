@@ -44,7 +44,7 @@
 - **找冷门但优质方向**：如某校的环境工程、能源、材料学等
 
 ### "假保底"陷阱
-- ❌ TU Eindhoven CS（QS 130 但 CS 录取率 < 15%）
+- ❌ TU Eindhoven CS（QS 152 但 CS 录取率 < 15%）
 - ❌ KU Leuven AI（学校综合排名一般，AI 项目极挤）
 - ❌ Polimi Design Engineering（设计圈竞争激烈）
 - ❌ 任何打着"较低排名"标签但 hot 方向的项目

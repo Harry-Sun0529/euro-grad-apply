@@ -258,7 +258,7 @@ EIT Digital 的双校模式（1 年 A 校 + 1 年 B 校）下，**不同的入�
 - **课程特色**：偏软件设计、开发、维护 + 商业需求（vs 纯学术 CS）
 - **学制**：2 年，全英文授课
 - **对应"对口 CS"项目**：同一所学校的 MSc Computer Science 仍要求 CS 背景，**别申错项目**
-- **配套优势**：丹麦就业市场对 IT/软件需求大（详见下方丹麦工签）
+- **配套优势**：丹麦就业市场对 IT/软件需求大；但 2026-10 起新生毕业后求职期缩短到一般 1 年，详见 sweden-norway-denmark-finland.md
 
 ### 6.2 爱尔兰：Conversion Master（非欧陆但必提）
 - **Trinity College Dublin MSc Computer Science**（16 个月）

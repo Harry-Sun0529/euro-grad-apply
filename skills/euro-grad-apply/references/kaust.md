@@ -97,10 +97,10 @@ Faculty contact：
 
 ## 时间线
 
-官网 Admission Timeline 页面在 2026-09-19 查询时显示：
+官网 Admission Timeline 页面在 2026-12-25 查询时显示：
 
-- Spring 2027 申请已开放（仅 PhD；Round 1 截止 2026-09-27，开学 2027-01-17）。
-- Fall 2027 于 2026-09-28 开放（MS/MS-PhD/PhD；Round 2 截止 2027-01-03，开学 2027-08-29）。
+- Fall 2027（MS、MS/PhD、PhD）：**Round 2 截止 2027-01-03**，结果不晚于 2027-03-17，开学 2027-08-29。
+- Spring 2027（仅 PhD）：Round 1 已于 2026-09-27 截止，开学 2027-01-17。
 - 2026 Fall 曾面向 MS、MS/PhD、PhD；Spring 通道近年仅面向 PhD（与 2026 Spring 面向 MS/PhD 和 PhD 的模式不同）。
 
 回答 deadline 时必须实时查官网，不要复用旧日期。KAUST 时间线可能按申请量调整。

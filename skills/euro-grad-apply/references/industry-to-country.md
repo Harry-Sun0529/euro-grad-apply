@@ -10,7 +10,7 @@
 
 | 国家 | 优势点 | 主要城市 / 集群 | 头部雇主举例 |
 |---|---|---|---|
-| 荷兰 | 工签 + 30% ruling + 英语友好 | 阿姆/埃因霍温/海牙 | Booking、ASML（部分软件岗）、Adyen、TomTom、ING |
+| 荷兰 | 求职签 1 年 + 英语友好 | 阿姆/埃因霍温/海牙 | Booking、ASML（部分软件岗）、Adyen、TomTom、ING |
 | 德国 | 工业 + 大厂 + Blue Card 友好 | 柏林 / 慕尼黑 | SAP、Siemens、BMW（自动驾驶/AI 岗）、Zalando、Delivery Hero |
 | 爱尔兰 | Big Tech 欧洲总部集中 | 都柏林 | Google、Meta、Microsoft、Stripe、AWS 欧洲 |
 | 瑞典 | 独角兽密集 | 斯德哥尔摩 / 哥德堡 | Spotify、Klarna、King、Ericsson |
