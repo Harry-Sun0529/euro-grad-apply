@@ -78,18 +78,16 @@ web search 官网主页 + 课程列表。研究型硕士 / 博士**追加**教�
 
 1. 按阶段 A 的关键词**重排序**（最相关的放最显眼位置）、**改写 bullet**、**统一术语**（项目用 "statistical learning" 就别写 "机器学习"）
 2. 照片：按目标国查 cv-standards.md §4 预设 `meta.photo`，德奥瑞南欧默认 `"on"`，英荷北欧默认 `"off"`，并说明这是惯例非硬性要求
-3. **生成动作 = 普通 JSON + 内置注入器**：
+3. **先写 JSON，再跑注入器**。先 `ls euro-cv/`：已有同名成品时问用户覆盖还是存成 `-v2`，绝不静默覆盖，用户选了覆盖才加 `--overwrite`
    ```text
-   把最终数据先写成普通 JSON：./euro-cv/cv-<school>-<program>.json
-   调用随本 skill 分发的注入器：
+   数据写到 ./euro-cv/cv-<school>-<program>.json（格式见下方），然后：
    python3 <插件目录>/skills/euro-cv/assets/cv_inject.py \
      --template <插件目录>/skills/euro-cv/assets/cv-template.html \
      --data ./euro-cv/cv-<school>-<program>.json \
      --output ./euro-cv/cv-<school>-<program>.html
    ```
-   注入器直接读取插件内的只读模板并写出新成品，不需要先把模板复制到目标路径；这样不会在检查同名文件前覆盖用户已有成品。生成前仍要先 `ls euro-cv/`，同名的既有成品必须先询问用户覆盖还是改用 `-v2`；用户明确选择覆盖时才额外传 `--overwrite`。
-   ⚠️ **绝不要自己重写整个 HTML 文件，也不要直接 Edit `<script>` 数据块**——CSS/JS 经过模型输出通道容易发生转录漂移，手写转义也无法稳定防住 `</script>`。必须让随 skill 分发的 `assets/cv_inject.py` 负责数据校验、转义和写入。注入器失败就停止，不退回不安全的直接替换。
-   注入器会先校验数据结构：键名写错（如 `items` 代替 `entries`）或类型不对（`contact` / `bullets` 不是数组）会直接报错并列出问题所在——按报错改 JSON 后重跑，不要绕过。
+   - ⚠️ **不要自己重写 HTML，也不要直接改成品里的 `<script>` 数据块**——CSS/JS 经模型输出会走样，手写转义也防不住 `</script>`
+   - 注入器会校验结构。报错就按提示改 JSON 重跑，不要绕过
 
 **交付话术必须包含：**
 - 文件的完整路径
@@ -102,7 +100,6 @@ web search 官网主页 + 课程列表。研究型硕士 / 博士**追加**教�
 
 - **换项目 = 重跑 A + C，跳过 B**（经历是稳定的，变的只是排序和术语）
 - 用户在浏览器里改过内容 → 让他点工具栏「⬆️ 导出 JSON」贴回来，同步进 `my-experience.json`。不做这步，下次生成会基于过时数据
-- 文件名 `cv-<school>-<program>.html`；**生成前先 `ls euro-cv/`，同名存在时问用户覆盖还是存 `-v2`，绝不静默覆盖**
 - 在 `my-experience.json` 的 `_targets` 里记一笔（学校、项目、文件名、日期）
 
 ---
@@ -133,14 +130,7 @@ web search 官网主页 + 课程列表。研究型硕士 / 博士**追加**教�
 - `cv_id` **必须每份 CV 唯一**——它是浏览器草稿的命名空间 key，重复会导致两份 CV 的编辑内容互相覆盖
 - `doc_title` 会成为浏览器标题和 Ctrl+P 的默认文件名，用 `Lastname_Firstname_CV_School` 格式
 - Skills 类 section：section 自己的 `title` 照常写（如 `"Skills"`，不能为空，否则注入器报错）；里面放一条 entry，这条 entry 的 `title` 留空或不写，只写 `bullets`
-
-### 数据注入安全规则
-
-1. 普通经历数据先写入独立 JSON 文件，再交给 `assets/cv_inject.py` 注入模板；不要直接 Edit `<script type="application/json" id="cv-data">` 数据块
-2. 不把 `<` 改成 `&lt;`，也不要在模型输出中手写最终的 `\\u003c`；注入器会转义 `<`，浏览器解析后仍还原为原文
-3. 用户文本中出现 `</script>`、HTML 标签样式文本、引号、反斜杠、中文或 emoji 时，仍走同一注入器流程；注入器失败就停止，不使用不安全的直接替换 fallback
-4. 普通 JSON 里不出现裸换行；多行内容拆成数组元素
-5. 中文、emoji、全角标点直接写，不转义（模板是 UTF-8，已实测无乱码）
+- 文本原样写：`<`、引号、中文、emoji 都由注入器处理，不要手工转义；多行内容拆成数组元素
 
 ---
 

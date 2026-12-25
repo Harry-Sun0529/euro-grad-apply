@@ -208,11 +208,17 @@ function exportJSON() {
 /* ---------- 编辑状态与草稿 ---------- */
 
 function editState() {
-  return {html: CV.innerHTML, at: Date.now(), photo: document.body.dataset.photo};
+  return {
+    html: CV.innerHTML,
+    at: Date.now(),
+    photo: document.body.dataset.photo,
+    size: document.documentElement.style.getPropertyValue('--size-body')
+  };
 }
 function applyState(state) {
   CV.innerHTML = state.html;
   document.body.dataset.photo = state.photo;
+  document.documentElement.style.setProperty('--size-body', state.size || '');
 }
 
 // localStorage 在部分浏览器的 file:// 或隐私模式下会抛异常，照片过大会超配额；
@@ -229,7 +235,7 @@ function saveDraft() {
 function dropDraft() {
   try { localStorage.removeItem(KEY); } catch {}
   hideRestoreBar();
-  msg('已使用原始版本');
+  msg('已丢弃草稿');
 }
 function applyDraft() {
   applyState(JSON.parse(localStorage.getItem(KEY)));
@@ -238,7 +244,7 @@ function applyDraft() {
 }
 function resetOriginal() {
   if (!confirm('丢弃所有修改，回到 AI 生成时的版本？')) return;
-  CV.innerHTML = ORIGINAL_HTML;
+  applyState({html: ORIGINAL_HTML, photo: DATA.meta.photo || 'off'});
   dropDraft();
   msg('已还原');
 }
@@ -254,6 +260,7 @@ function fontStep(delta) {
   const size = parseFloat(getComputedStyle(root).getPropertyValue('--size-body'));
   const next = Math.min(13, Math.max(8, size + delta));
   root.style.setProperty('--size-body', next + 'pt');
+  saveDraft();
   msg('正文字号 ' + next.toFixed(1) + 'pt');
 }
 
@@ -380,7 +387,7 @@ function doPrint() {
         {month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
       showNotice('restore-bar', '检测到这份 CV 上次的编辑（' + when + '）。'
         + '<button onclick="applyDraft()">恢复</button>'
-        + '<button onclick="dropDraft()">用 AI 生成的原始版本</button>');
+        + '<button onclick="dropDraft()">丢弃，用现在显示的版本</button>');
     }
   } catch {
     msg('当前浏览器不支持自动保存，改完请点 💾 保存');
